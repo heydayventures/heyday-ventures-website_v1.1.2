@@ -77,7 +77,19 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    // Public media: let browsers and the CDN keep it. Hero media and posters carry a
+    // ?v= cache key, so they can be cached for a year; other files revalidate weekly.
+    const longCache = "public, max-age=31536000, immutable";
+    const weekCache = "public, max-age=604800, stale-while-revalidate=86400";
+    const cached = (source: string, value: string) => ({
+      source,
+      headers: [{ key: "Cache-Control", value }],
+    });
     return [
+      cached("/hero/:path*", longCache),
+      cached("/fonts/:path*", longCache),
+      cached("/products/:all*(webp|png|jpg|jpeg|svg)", weekCache),
+      cached("/:dir(brand|clients|events|team|datasheets)/:path*", weekCache),
       {
         source: "/:path*",
         headers: [

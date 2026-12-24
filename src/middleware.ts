@@ -8,10 +8,15 @@ const { auth } = NextAuth(authConfig);
 /** No route answers this path, so a rewrite here renders app/not-found.tsx with status 404. */
 const NOT_FOUND_PATH = "/_not-found-product";
 
+/** A path ending in a file extension (e.g. /products/heyday-hs-dl.webp). */
+const STATIC_FILE = /\.[a-z0-9]{2,5}$/i;
+
 export default auth((req) => {
   const { pathname } = req.nextUrl;
 
   if (pathname.startsWith("/products")) {
+    // Files in public/products (product photos) are not pages: let Next serve them.
+    if (STATIC_FILE.test(pathname)) return NextResponse.next();
     if (isKnownProductPath(pathname)) return NextResponse.next();
     const url = req.nextUrl.clone();
     url.pathname = NOT_FOUND_PATH;

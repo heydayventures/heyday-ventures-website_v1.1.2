@@ -1,3 +1,4 @@
+import { envSecret } from "@/lib/env";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -80,7 +81,7 @@ type RecaptchaVerdict = { ok: true; score: number | null } | { ok: false; reason
 
 /** Check a reCAPTCHA v3 token with Google. No secret configured = check skipped. */
 export async function verifyRecaptcha(token: unknown, action: string, ip: string): Promise<RecaptchaVerdict> {
-  const secret = process.env.RECAPTCHA_SECRET_KEY?.trim();
+  const secret = envSecret("RECAPTCHA_SECRET_KEY");
   if (!secret) return { ok: true, score: null };
   if (typeof token !== "string" || !token) return { ok: false, reason: "missing-token" };
   try {

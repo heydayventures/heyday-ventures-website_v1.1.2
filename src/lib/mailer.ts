@@ -11,6 +11,8 @@
  * database (visible in the admin panel). `npm run mail:test` sends a test.
  */
 
+import { envSecret } from "@/lib/env";
+
 type Mail = {
   subject: string;
   /** Plain text only: visitor input is never rendered as HTML. */
@@ -30,8 +32,8 @@ function config() {
     host,
     port,
     secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465,
-    user: process.env.SMTP_USER?.trim(),
-    pass: process.env.SMTP_PASS,
+    user: envSecret("SMTP_USER"),
+    pass: envSecret("SMTP_PASS"),
     from: process.env.MAIL_FROM?.trim() || process.env.SMTP_USER?.trim() || "no-reply@localhost",
     to: to
       .split(",")
