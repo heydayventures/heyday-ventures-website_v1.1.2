@@ -15,6 +15,7 @@ declare module "nodemailer" {
     replyTo?: string;
     subject: string;
     text: string;
+    html?: string;
   };
   type Transporter = {
     sendMail(options: SendMailOptions): Promise<{ messageId: string; accepted: unknown[]; rejected: unknown[] }>;
